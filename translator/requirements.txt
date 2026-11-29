@@ -1,0 +1,7 @@
+# Zero mandatory dependencies required!
+# The core translator runs out-of-the-box on standard Python 3.8+ (using standard library urllib, json, re, threading, etc.).
+
+# Optional convenience packages:
+# python-dotenv>=1.0.0
+# tqdm>=4.66.0
+# requests>=2.31.0

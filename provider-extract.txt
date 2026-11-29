@@ -1,0 +1,336 @@
+2776800: 
+2776801: ## 已知限制与延期工作
+2776802: 
+2776803: <a id="known-limitations-and-deferred-work"></a>
+2776804: 
+2776805: - **仅 v4**——不提供其他 UUID 版本、命名空间或解析；需要更多能力的消费方应引入真正的 UUID 依赖。
+2776806: - **唯一性是概率性的**——122 位随机，与 `crypto.randomUUID` 同级保证；此处不做碰撞检测。
+2776807: 
+2776808: 
+2776809: <a id="dev-note"></a>
+2776810: ### 开发备注
+2776811: 
+2776812: <details>
+2776813: <summary>维护者工作上下文——点击展开</summary>
+2776814: 
+2776815: 无。
+2776816: 
+2776817: </details>
+2776818: //#region lib/types/index.js
+2776819: /**
+2776820: * UUID minting that works in every JavaScript context this repository ships
+2776821: * to. `crypto.randomUUID` is a secure-context Web API — a page or worker
+2776822: * served over plain HTTP on a LAN address has no such method — while
+2776823: * `crypto.getRandomValues` is unrestricted everywhere (browsers, workers,
+2776824: * Node ≥ 19). One implementation here replaces per-caller polyfills; the
+2776825: * `no-restricted-properties` lint rule points `crypto.randomUUID` callers at
+2776826: * this module.
+2776827: * @module @deepseek-ai/dsh-util-crypto
+2776828: */
+2776829: /**
+2776830: * Encode bytes as canonical base64 without overflowing function argument limits.
+2776831: * @param data - Bytes to encode.
+2776832: * @returns base64 text.
+2776833: */
+2776834: function bytesToBase64(data) {
+2776835: 	let binary = "";
+2776836: 	const chunk = 32768;
+2776837: 	for (let offset = 0; offset < data.length; offset += chunk) binary += String.fromCharCode(...data.subarray(offset, offset + chunk));
+2776838: 	return btoa(binary);
+2776839: }
+2776840: /**
+2776841: * Random v4 UUID, minted from `crypto.getRandomValues`.
+2776842: * @returns the UUID string.
+2776843: */
+2776844: function randomUUID() {
+2776845: 	const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+2776846: 	const hex = Array.from(bytes, (byte, index) => {
+2776847: 		return (index === 6 ? byte & 15 | 64 : index === 8 ? byte & 63 | 128 : byte).toString(16).padStart(2, "0");
+2776848: 	}).join("");
+2776849: 	return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+2776850: }
+2776851: //#endregion
+2776852: export { bytesToBase64, randomUUID };
+2776853: {
+2776854:   "name": "@deepseek-ai/dsh-util-crypto",
+2776855:   "description": "Zero-dependency browser-safe UUID and byte-encoding helpers",
+2776856:   "version": "0.2.2-rc.1",
+2776857:   "publishConfig": {
+2776858:     "access": "public"
+2776859:   },
+2776860:   "repository": {
+2776861:     "type": "git",
+2776862:     "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+2776863:     "directory": "packages/util/crypto"
+2776864:   },
+2776865:   "type": "module",
+2776866:   "main": "lib/index.js",
+2776867:   "types": "lib/types/index.d.ts",
+2776868:   "exports": {
+2776869:     ".": {
+2776870:       "types": "./lib/types/index.d.ts",
+2776871:       "default": "./lib/index.js"
+2776872:     },
+2776873:     "./src/*": "./src/*",
+2776874:     "./package.json": "./package.json"
+2776875:   },
+2776876:   "files": [
+2776877:     "lib/index.js",
+2776878:     "lib/types/**/*.d.ts"
+2776879:   ],
+2776880:   "license": "MIT",
+2776881:   "peerDependencies": {
+2776882:     "@deepseek-ai/cordis": "~4.1.0"
+2776883:   },
+2776884:   "devDependencies": {
+2776885:     "@deepseek-ai/cordis": "~4.1.0"
+2776886:   }
+2776887: }MIT License
+2776888: 
+2776889: Copyright (c) 2026 DeepSeek
+2776890: 
+2776891: Permission is hereby granted, free of charge, to any person obtaining a copy
+2776892: of this software and associated documentation files (the "Software"), to deal
+2776893: in the Software without restriction, including without limitation the rights
+2776894: to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+2776895: copies of the Software, and to permit persons to whom the Software is
+2776896: furnished to do so, subject to the following conditions:
+2776897: 
+2776898: The above copyright notice and this permission notice shall be included in all
+2776899: copies or substantial portions of the Software.
+2776900: 
+2776901: THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+2776902: IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+2776903: FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+2776904: AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+2776905: LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+2776906: OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+2776907: SOFTWARE.
+2776908: # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+2776909: # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+2776910: # After editing either side, bring the other along and re-record with:
+2776911: #   pnpm run verify-translation-pairing --write packages/util/time/README.md
+2776912: /:
+2776913:   en: e9fc634b58a500a1
+2776914:   zh: a0b98be02976e0cb
+2776915: /dsh-util-time:
+2776916:   en: bc299a9b8fe7717f
+2776917:   zh: 896661ee0c4edf25
+2776918: /dsh-util-time/summary:
+2776919:   en: ba3133430a3f11b7
+2776920:   zh: 8e3c6c74d1a9b064
+2776921: /dsh-util-time/table-of-contents:
+2776922:   en: d152484eb41ac6b4
+2776923:   zh: f14f34fce35a8d90
+2776924: /dsh-util-time/use-this-package:
+2776925:   en: bbff250eba0f1b89
+2776926:   zh: 0a618f05cc88ee2b
+2776927: /dsh-util-time/use-this-package/when-to-use-it:
+2776928:   en: 094e97351a65e8ea
+2776929:   zh: 519ff7be1121d9f4
+2776930: /dsh-util-time/use-this-package/entry-point:
+2776931:   en: 7ca7ddebcb6af6be
+2776932:   zh: 4702a29079d6b8a7
+2776933: /dsh-util-time/understand-the-implementation:
+2776934:   en: 402cdc78fc0f0dda
+2776935:   zh: 3ddbee420e1a70a6
+2776936: /dsh-util-time/further-exploration:
+2776937:   en: 8aa95ebdfd1f323e
+2776938:   zh: c6879eac9fa6e087
+2776939: /dsh-util-time/model-experience:
+2776940:   en: 3ea15a23d9901c72
+2776941:   zh: c39eb7d446dd13af
+2776942: /dsh-util-time/model-experience/kv-cache-effect:
+2776943:   en: daf6e45a18c087b0
+2776944:   zh: e6714f1e65ed55ce
+2776945: /dsh-util-time/known-limitations-and-deferred-work:
+2776946:   en: 42d708c4ec711514
+2776947:   zh: cfa6ecca096baf82
+2776948: /dsh-util-time/known-limitations-and-deferred-work/dev-note:
+2776949:   en: e67f633dc6fe7773
+2776950:   zh: e88aeb617ffb74ea
+2776951: ---
+2776952: description: "Strict instant and zone parsing, millisecond spans, and bounded Cron/RRULE recurrence for callers that own time-based behavior."
+2776953: kind: "package-library"
+2776954: ---
+2776955: 
+2776956: # dsh-util-time
+2776957: 
+2776958: English | [中文](README.zh.md)
+2776959: 
+2776960: ## Summary
+2776961: 
+2776962: Shared time vocabulary for instant, zone, elapsed-time, and recurrence boundaries. Strict parsers return accepted values or refusal reasons; `resolveLocalInstant` applies maintained Temporal gap and overlap behavior. `Duration` stores a millisecond span. `Cron` and `RRule` parse distinct expression types and compute bounded occurrences from explicit decision times. The library owns no task state, delivery policy, domain errors, or model-facing text.
+2776963: 
+2776964: ## Table of Contents
+2776965: 
+2776966: - [Use this package](#use-this-package)
+2776967: - [Understand the implementation](#understand-the-implementation)
+2776968: - [Further Exploration](#further-exploration)
+2776969: - [Model Experience](#model-experience)
+2776970: - [Known Limitations and Deferred Work](#known-limitations-and-deferred-work)
+2776971: - [Dev Note](#dev-note)
+2776972: 
+2776973: -----
+2776974: 
+2776975: <a id="use-this-package"></a>
+2776976: ## Use this package
+2776977: 
+2776978: ### When to use it
+2776979: 
+2776980: It is a **library, not a service or plugin**: no `ctx`, registers nothing, holds no state.
+2776981: 
+2776982: Call it at the boundary that receives the zone or the wall-clock selector, before the value reaches anything durable. `dsh-api-session-controller` and `dsh-subagent` admit a caller-reported zone through `canonicalClientTimeZone`; `dsh-time-context` admits the zone a request turn reports through `canonicalizeTimeZone` and refuses an alias rather than rewriting it; `dsh-schedule` reads absolute and wall-clock selectors through the strict parsers, resolves local targets through `resolveLocalInstant`, and uses the shared `Cron` / `RRule` recurrence values; `dsh-session-format-v0-to-v1` validates a stored schedule instant through `fourDigitYearEpoch` while keeping its own released-log error. `dsh-time-context` reads its elapsed reading through `Duration` and keeps the wording of the line it injects. Schedule retains its record types, relative intervals, daily/weekly policy, and delivery limits. The library works in Host and browser code without a Cordis service.
+2776983: 
+2776984: 
+2776985: ### Entry point
+2776986: 
+2776987: ```ts
+2776988: import { Duration, canonicalClientTimeZone, fourDigitYearEpoch, parseLocalCalendar, resolveLocalInstant } from '@deepseek-ai/dsh-util-time'
+2776989: 
+2776990: const zone = canonicalClientTimeZone('US/Eastern')            // 'America/New_York' or undefined
+2776991: const stored = fourDigitYearEpoch('2026-03-08T02:30:00.000Z') // { kind: 'accepted', epoch } or a rejection reason
+2776992: const local = parseLocalCalendar('2026-03-08', '02:30:00')    // { kind: 'accepted', time } or a rejection reason
+2776993: 
+2776994: if (local.kind === 'accepted') {
+2776995:   resolveLocalInstant(local.time, zone ?? 'UTC') // epoch milliseconds, or undefined inside a DST gap
+2776996: }
+2776997: 
+2776998: Duration.fromMilliseconds(1_500).decompose() // { days: 0, hours: 0, minutes: 0, seconds: 1, milliseconds: 500 }
+2776999: ```
+2777000: 
+2777001: `canonicalClientTimeZone` answers `undefined` for a name it refuses, and the caller raises its own refusal — `session/invalid-time-zone` for the Session prompt, `subagent/invalid-time-zone` for a subagent continuation. `canonicalizeTimeZone`, the strict parsers, and `fourDigitYearEpoch` instead report why they refused, as a discriminated result whose `rejected` arm carries a stable reason, so each caller chooses its own code and diagnostic. `formatFourDigitYearInstant` and `resolveLocalInstant` take already-validated values and answer a string, or epoch milliseconds, with `undefined` for an unrepresentable epoch or a wall-clock value inside a DST gap. `Duration` is a frozen value type over one millisecond count: it validates that the count is finite and inside the exactly representable range, and splits a non-negative span into whole parts. It publishes only the operations its consumers call; a member for another unit or for span arithmetic lands with the caller that needs it.
+2777002: 
+2777003: -----
+2777004: 
+2777005: <a id="understand-the-implementation"></a>
+2777006: ## Understand the implementation
+2777007: 
+2777008: <details>
+2777009: <summary>Implementation internals — click to expand</summary>
+2777010: 
+2777011: `src/instant.ts` owns strict time boundaries, `src/duration.ts` owns spans, and `src/cron.ts` / `src/rrule.ts` own recurrence. Their public barrel is `src/index.ts`; parsers return discriminated results, leaving error codes and presentation to callers.
+2777012: 
+2777013: The strict parsers match a fixed regular expression before constructing any date, so a malformed spelling, an out-of-range clock field, and a date the calendar does not have answer distinct reasons. Local resolution defers to `@js-temporal/polyfill`: `disambiguation: 'earlier'` picks the first instant of an overlap, and the local-field round trip answers `undefined` for a value inside a forward transition's gap.
+2777014: 
+2777015: Both recurrence values validate committed `scheduledAt` values with `fourDigitYearEpoch`: each must name a real date in the canonical UTC profile with three fractional digits. Cron constructs calendar values only for candidate minutes it visits; its day matching, gap and overlap policy, and search bounds remain shared with every caller.
+2777016: 
+2777017: | Entry | Accepted input |
+2777018: |---|---|
+2777019: | `canonicalClientTimeZone` | `UTC` or an IANA `Area/Location` name; answers `undefined` when refused. |
+2777020: | `canonicalizeTimeZone` | The same names; answers the canonical spelling or a refusal reason, and carries the platform error when the platform refused a well-formed name. |
+2777021: | `parseLocalCalendar` | `YYYY-MM-DD` and `HH:mm:ss`, with optional one-to-three fractional digits. |
+2777022: | `parseOffsetInstant` | RFC 3339 with an explicit `Z` or numeric offset; the offset is part of the input. |
+2777023: | `fourDigitYearEpoch` | The canonical stored profile: exactly three fractional digits and a `Z`. |
+2777024: | `formatFourDigitYearInstant` | An integral epoch inside the four-digit-year range; answers `undefined` outside it or when non-integral. |
+2777025: | `isFourDigitYearInstant` | The same range, as a predicate, so a caller that only needs the bound does not re-derive it. |
+2777026: | `resolveLocalInstant` | Exact calendar fields of a real date, or an already-built `Temporal.PlainDateTime`, plus an already-canonical zone. |
+2777027: | `Duration` | One finite, exactly representable millisecond count and its decomposition. |
+2777028: | `Cron.parse(expression, zone)` | Five-field Vixie Cron with an explicit IANA zone and star-sensitive day matching; bounded to a Gregorian 400-year search. |
+2777029: | `RRule.parse(expression, options?)` | One `DTSTART` and `RRULE`, bounded RFC 5545 profile, minute floor, static expansion limits, and optional stricter authoring checks. |
+2777030: 
+2777031: </details>
+2777032: 
+2777033: -----
+2777034: 
+2777035: <a id="further-exploration"></a>
+2777036: ## Further Exploration
+2777037: 
+2777038: - [Schedule Host storage](../../schedule/schedule/README.md) — the consumer that stores committed UTC targets.
+2777039: - [Session controller](../../api/session-controller/README.md) — the request boundary that canonicalizes a browser zone.
+2777040: - [Time context](../../context/time-context/README.md) — the request consumer that refuses a non-canonical browser zone.
+2777041: - [util/ package map](../README.md) — where this library sits among the shared utilities.
+2777042: 
+2777043: -----
+2777044: 
+2777045: <a id="model-experience"></a>
+2777046: ## Model Experience
+2777047: 
+2777048: Indirectly, through the consumers that store a canonical zone or a committed UTC instant on durable records: `dsh-time-context` renders the turn's model-visible zone instruction and timestamp from the zone, and `dsh-schedule` renders its model-visible scheduler text from the committed instant.
+2777049: 
+2777050: #### KV Cache effect
+2777051: 
+2777052: None of its own. The consumer that injects a zone- or schedule-derived line into a request owns that request's cache behavior.
+2777053: 
+2777054: ## Known Limitations and Deferred Work
+2777055: 
+2777056: <a id="known-limitations-and-deferred-work"></a>
+2777057: 
+2777058: - **Alias resolution follows the runtime's ICU data** — which name an alias group canonicalizes to is the platform's answer, so two processes on different Node builds can disagree about it.
+2777059: - **Recurrence is bounded** — the [Schedule reference](../../../docs/subsystems/schedule.md#recurrence-rules) lists shared expression profiles. A successful parse returns a frozen `rule` with `expression`, `timeZone`, `next(after)`, and `resolve(scheduledAt, acceptedAt)`; resolution preserves a committed occurrence and coalesces missed ones. Refusals carry `syntax`, `time_zone`, `density`, or `range`; invalid decision times throw `RangeError`. No method reads the wall clock or starts a timer.
+2777060: - **`Duration` has no calendar units** — a day is exactly 24 hours and a month has no fixed length, so a caller that needs local calendar days derives them from the zone.
+2777061: - **`Duration` publishes only what a consumer calls** — `fromMilliseconds` and `decompose()`; a conversion, an arithmetic operation, or a `zero` identity lands with the caller that needs it, so the published contract grows with a caller rather than ahead of one.
+2777062: - **Seconds-unit spans still multiply** — `dsh-schedule`'s interval and delay fields and the DeepSeek file store's refresh margin are second-valued spans converted with `* 1_000`; none has moved onto this library, and an epoch expressed in seconds is not a span and must not be built into one.
+2777063: - **The root entry loads recurrence dependencies** — importing it resolves both `@js-temporal/polyfill` and `rrule`, including for a consumer that only needs a zone or span. Browser consumers must account for those dependencies in their bundle.
+2777064: 
+2777065: <a id="dev-note"></a>
+2777066: ### Dev Note
+2777067: 
+2777068: <details>
+2777069: <summary>Working context for maintainers — click to expand</summary>
+2777070: 
+2777071: None.
+2777072: 
+2777073: </details>
+2777074: ---
+2777075: description: "为拥有时间行为的调用方提供严格时刻与时区解析、毫秒跨度及有界 Cron/RRULE 重复计算。"
+2777076: kind: "package-library"
+2777077: ---
+2777078: 
+2777079: # dsh-util-time
+2777080: 
+2777081: [English](README.md) | 中文
+2777082: 
+2777083: ## 概述
+2777084: 
+2777085: 为时刻、时区、耗时和重复规则边界提供共享时间词汇。严格解析器返回接受值或拒绝原因；`resolveLocalInstant` 使用维护中的 Temporal 缺口与重叠行为。`Duration` 保存毫秒跨度。`Cron` 和 `RRule` 解析不同表达式类型，并从显式决策时刻计算有界发生时点。库不拥有任务状态、投递策略、领域错误或面向模型的文案。
+2777086: 
+2777087: ## 目录
+2777088: 
+2777089: - [使用本包](#use-this-package)
+2777090: - [理解实现](#understand-the-implementation)
+2777091: - [延伸阅读](#further-exploration)
+2777092: - [模型体验](#model-experience)
+2777093: - [已知限制与延期工作](#known-limitations-and-deferred-work)
+2777094: - [开发备注](#dev-note)
+2777095: 
+2777096: -----
+2777097: 
+2777098: <a id="use-this-package"></a>
+2777099: ## 使用本包
+2777100: 
+2777101: ### 何时使用
+2777102: 
+2777103: 它是**库，不是服务也不是插件**：无 `ctx`、不注册任何东西、不持有状态。
+2777104: 
+2777105: 在接收时区或墙钟选择器的那个边界上调用它，让值在进入任何持久物之前先过一遍。`dsh-api-session-controller` 与 `dsh-subagent` 通过 `canonicalClientTimeZone` 接收调用方所报时区；`dsh-time-context` 通过 `canonicalizeTimeZone` 接收某一轮请求所报时区，并拒绝别名而不是把它改写；`dsh-schedule` 通过严格解析器读取绝对选择器与墙钟选择器，通过 `resolveLocalInstant` 解析本地目标，并使用共享的 `Cron` / `RRule` 重复规则值；`dsh-session-format-v0-to-v1` 通过 `fourDigitYearEpoch` 校验持久记录里的调度时刻，同时保留它自己的已发布日志错误。`dsh-time-context` 通过 `Duration` 读取其耗时读数，并保留它注入那一行的措辞。Schedule 保留记录类型、相对间隔、每日/每周策略和投递限制。库可用于宿主和浏览器代码，无需 Cordis 服务。
+2777106: 
+2777107: 
+2777108: ### 入口
+2777109: 
+2777110: ```ts
+2777111: import { Duration, canonicalClientTimeZone, fourDigitYearEpoch, parseLocalCalendar, resolveLocalInstant } from '@deepseek-ai/dsh-util-time'
+2777112: 
+2777113: const zone = canonicalClientTimeZone('US/Eastern')            // 'America/New_York' or undefined
+2777114: const stored = fourDigitYearEpoch('2026-03-08T02:30:00.000Z') // { kind: 'accepted', epoch } or a rejection reason
+2777115: const local = parseLocalCalendar('2026-03-08', '02:30:00')    // { kind: 'accepted', time } or a rejection reason
+2777116: 
+2777117: if (local.kind === 'accepted') {
+2777118:   resolveLocalInstant(local.time, zone ?? 'UTC') // epoch milliseconds, or undefined inside a DST gap
+2777119: }
+2777120: 
+2777121: Duration.fromMilliseconds(1_500).decompose() // { days: 0, hours: 0, minutes: 0, seconds: 1, milliseconds: 500 }
+2777122: ```
+2777123: 
+2777124: 不可用的时区名称由 `canonicalClientTimeZone` 回答 `undefined`，由调用方抛出自己的拒绝——Session 提示词用 `session/invalid-time-zone`，subagent 续话用 `subagent/invalid-time-zone`。`canonicalizeTimeZone`、各严格解析器与 `fourDigitYearEpoch` 则会说明拒绝原因，以带判别值的结果回答，其 `rejected` 分支携带稳定的拒绝原因，由各调用方选择自己的错误码与诊断文案。`formatFourDigitYearInstant` 与 `resolveLocalInstant` 接收已校验的值，分别回答字符串与纪元毫秒，无法表示的纪元或落在 DST 缺口内的墙钟值回答 `undefined`。`Duration` 是一个基于单一毫秒计数的冻结值类型：它校验计数有限且落在可精确表示的范围内，并把非负的时间段拆成整数量。它只发布消费方会调用的部分；面向其它单位或时间段算术的成员都随第一个需要它的调用方落地。
+2777125: 
+2777126: -----
+2777127: 
+2777128: <a id="understand-the-implementation"></a>
+2777129: ## 理解实现
+2777130: 
+2777131: <details>
+2777132: <summary>实现内部细节 —— 点击展开</summary>
+2777133: 
+2777134: `src/instant.ts` 拥有严格时间边界，`src/duration.ts` 拥有跨度，`src/cron.ts` / `src/rrule.ts` 拥有重复计算。公共入口是 `src/index.ts`；解析器返回带判别值的结果，把错误码和呈现交给调用方。
+2777135: 
