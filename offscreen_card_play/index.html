@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <title>OffscreenCanvas + Worker 出牌动画 MVP</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #111; color: #eee; }
+    #board { display: block; width: 100vw; height: 80vh; touch-action: none; }
+    .bar { display: flex; gap: 16px; align-items: center; padding: 12px 16px; }
+    #mainSpinner { width: 24px; height: 24px; background: #e74c3c; }
+  </style>
+</head>
+<body>
+  <canvas id="board"></canvas>
+  <div class="bar">
+    <button id="block">阻塞主线程 3 秒</button>
+    <span>主线程 rAF 驱动的方块：</span><div id="mainSpinner"></div>
+    <span id="status">worker fps: -</span>
+  </div>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
